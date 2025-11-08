@@ -1,6 +1,7 @@
 package io.github.afamiliarquiet.be_a_doll.diary;
 
 import io.github.afamiliarquiet.be_a_doll.BeADoll;
+import net.minecraft.inventory.RecipeInputInventory;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
@@ -8,16 +9,17 @@ import net.minecraft.recipe.RecipeSerializer;
 import net.minecraft.recipe.SpecialCraftingRecipe;
 import net.minecraft.recipe.SpecialRecipeSerializer;
 import net.minecraft.recipe.book.CraftingRecipeCategory;
-import net.minecraft.recipe.input.CraftingRecipeInput;
+import net.minecraft.registry.DynamicRegistryManager;
 import net.minecraft.registry.Registries;
 import net.minecraft.registry.Registry;
-import net.minecraft.registry.RegistryWrapper;
+import net.minecraft.util.Identifier;
 import net.minecraft.util.collection.DefaultedList;
 import net.minecraft.world.World;
 
 public class BeACook {
+	public static final Identifier ID = BeADoll.id("crafting_special_essenceartistry");
 	// this can probably? move with the recipe if it ever moves
-	public static final RecipeSerializer<EssenceArtistryRecipe> ESSENCE_ARTISTRY_SERIALIZER = Registry.register(Registries.RECIPE_SERIALIZER, BeADoll.id("crafting_special_essenceartistry"), new SpecialRecipeSerializer<>(EssenceArtistryRecipe::new));
+	public static final RecipeSerializer<EssenceArtistryRecipe> ESSENCE_ARTISTRY_SERIALIZER = Registry.register(Registries.RECIPE_SERIALIZER, ID, new SpecialRecipeSerializer<>(EssenceArtistryRecipe::new));
 
 	public static void placeOrders() {
 		// hi im here to alter your essence. what can i get for you today?
@@ -26,20 +28,21 @@ public class BeACook {
 	// i'll move it out if i make another, same as pen pal
 	public static class EssenceArtistryRecipe extends SpecialCraftingRecipe {
 
-		public EssenceArtistryRecipe(CraftingRecipeCategory category) {
-			super(category);
+		public EssenceArtistryRecipe(Identifier id, CraftingRecipeCategory category) {
+			super(id, category);
 		}
 
 		@Override
-		public boolean matches(CraftingRecipeInput input, World world) {
-			if (input.getStackCount() != 2) {
+		public boolean matches(RecipeInputInventory input, World world) {
+			int stackCount = input.getInputStacks().stream().mapToInt(stack -> stack.isEmpty() ? 0 : 1).sum();
+			if (stackCount != 2) {
 				return false;
 			} else {
 				boolean hasOneEssenceFragment = false;
 				boolean hasOneDollcraftItem = false;
 
-				for (int i = 0; i < input.getSize(); i++) {
-					ItemStack current = input.getStackInSlot(i);
+				for (int i = 0; i < input.size(); i++) {
+					ItemStack current = input.getStack(i);
 					if (!current.isEmpty()) {
 						if (current.isIn(BeAResearcher.DOLLCRAFT_ITEMS) || current.isOf(Items.DIAMOND_PICKAXE)) {
 							if (hasOneDollcraftItem) {
@@ -65,12 +68,12 @@ public class BeACook {
 		}
 
 		@Override
-		public ItemStack craft(CraftingRecipeInput input, RegistryWrapper.WrapperLookup registries) {
+		public ItemStack craft(RecipeInputInventory input, DynamicRegistryManager registries) {
 			BeADoll.Variant dollVariant = null;
 			ItemStack essenceFragment = ItemStack.EMPTY;
 
-			for (int i = 0; i < input.getSize(); i++) {
-				ItemStack current = input.getStackInSlot(i);
+			for (int i = 0; i < input.size(); i++) {
+				ItemStack current = input.getStack(i);
 				if (!current.isEmpty()) {
 					if (current.isOf(BeACollector.ESSENCE_FRAGMENT)) {
 						if (!essenceFragment.isEmpty()) { // no mass fabrication, one at a time
@@ -107,7 +110,7 @@ public class BeACook {
 		}
 
 		@Override
-		public DefaultedList<ItemStack> getRemainder(CraftingRecipeInput input) {
+		public DefaultedList<ItemStack> getRemainder(RecipeInputInventory input) {
 			DefaultedList<ItemStack> remainders = DefaultedList.ofSize(input.getSize(), ItemStack.EMPTY);
 
 			for (int i = 0; i < remainders.size(); i++) {

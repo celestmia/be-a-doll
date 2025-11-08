@@ -1,25 +1,28 @@
 package io.github.afamiliarquiet.be_a_doll.letters;
 
 import io.github.afamiliarquiet.be_a_doll.BeADoll;
-import io.netty.buffer.ByteBuf;
-import net.minecraft.network.codec.PacketCodec;
-import net.minecraft.network.codec.PacketCodecs;
-import net.minecraft.network.packet.CustomPayload;
-
-import java.util.List;
+import it.unimi.dsi.fastutil.ints.IntList;
+import net.fabricmc.fabric.api.networking.v1.FabricPacket;
+import net.fabricmc.fabric.api.networking.v1.PacketType;
+import net.minecraft.network.PacketByteBuf;
+import net.minecraft.util.Identifier;
 
 // i'll move this into its own file if i make any more. but i don't think i will
-public record S2CDollDismountLetter(List<Integer> dismountingDollIds) implements CustomPayload {
-	public static final Id<S2CDollDismountLetter> ID = new Id<>(BeADoll.id("doll_dismount_letter"));
+public record S2CDollDismountLetter(IntList dismountingDollIds) implements FabricPacket {
+	public static final Identifier ID = BeADoll.id("doll_dismount_letter");
+	public static final PacketType<S2CDollDismountLetter> TYPE = PacketType.create(ID, S2CDollDismountLetter::create);
 
-	public static final PacketCodec<ByteBuf, S2CDollDismountLetter> PACKET_CODEC = PacketCodec.tuple(
-		PacketCodecs.INTEGER.collect(PacketCodecs.toList()),
-		S2CDollDismountLetter::dismountingDollIds,
-		S2CDollDismountLetter::new
-	);
+	private static S2CDollDismountLetter create(PacketByteBuf packetByteBuf) {
+		return new S2CDollDismountLetter(packetByteBuf.readIntList());
+	}
 
 	@Override
-	public Id<? extends CustomPayload> getId() {
-		return ID;
+	public void write(PacketByteBuf packetByteBuf) {
+		packetByteBuf.writeIntList(dismountingDollIds);
+	}
+
+	@Override
+	public PacketType<?> getType() {
+		return TYPE;
 	}
 }

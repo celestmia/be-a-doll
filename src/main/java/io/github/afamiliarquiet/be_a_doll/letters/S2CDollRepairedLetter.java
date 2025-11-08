@@ -1,25 +1,28 @@
 package io.github.afamiliarquiet.be_a_doll.letters;
 
 import io.github.afamiliarquiet.be_a_doll.BeADoll;
+import net.fabricmc.fabric.api.networking.v1.FabricPacket;
+import net.fabricmc.fabric.api.networking.v1.PacketType;
 import net.minecraft.item.ItemStack;
-import net.minecraft.network.RegistryByteBuf;
-import net.minecraft.network.codec.PacketCodec;
-import net.minecraft.network.codec.PacketCodecs;
-import net.minecraft.network.packet.CustomPayload;
+import net.minecraft.network.PacketByteBuf;
+import net.minecraft.util.Identifier;
 
-public record S2CDollRepairedLetter(int entityId, ItemStack material) implements CustomPayload {
-	public static final CustomPayload.Id<S2CDollRepairedLetter> ID = new CustomPayload.Id<>(BeADoll.id("doll_repaired_letter"));
+public record S2CDollRepairedLetter(int entityId, ItemStack material) implements FabricPacket {
+	public static final Identifier ID = BeADoll.id("doll_repaired_letter");
+	public static final PacketType<S2CDollRepairedLetter> TYPE = PacketType.create(ID, S2CDollRepairedLetter::create);
 
-	public static final PacketCodec<RegistryByteBuf, S2CDollRepairedLetter> PACKET_CODEC = PacketCodec.tuple(
-		PacketCodecs.INTEGER,
-		S2CDollRepairedLetter::entityId,
-		ItemStack.PACKET_CODEC,
-		S2CDollRepairedLetter::material,
-		S2CDollRepairedLetter::new
-	);
+	private static S2CDollRepairedLetter create(PacketByteBuf packetByteBuf) {
+		return new S2CDollRepairedLetter(packetByteBuf.readVarInt(), packetByteBuf.readItemStack());
+	}
 
 	@Override
-	public Id<? extends CustomPayload> getId() {
-		return ID;
+	public void write(PacketByteBuf packetByteBuf) {
+		packetByteBuf.writeVarInt(entityId);
+		packetByteBuf.writeItemStack(material);
+	}
+
+	@Override
+	public PacketType<?> getType() {
+		return TYPE;
 	}
 }

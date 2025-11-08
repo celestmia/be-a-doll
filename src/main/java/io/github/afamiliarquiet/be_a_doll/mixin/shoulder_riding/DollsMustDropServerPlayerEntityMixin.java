@@ -2,6 +2,7 @@ package io.github.afamiliarquiet.be_a_doll.mixin.shoulder_riding;
 
 import com.mojang.authlib.GameProfile;
 import io.github.afamiliarquiet.be_a_doll.letters.S2CDollDismountLetter;
+import it.unimi.dsi.fastutil.ints.IntArrayList;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.player.PlayerEntity;
@@ -27,7 +28,7 @@ public abstract class DollsMustDropServerPlayerEntityMixin extends PlayerEntity 
 	private void untieDolls(GameMode gameMode, CallbackInfoReturnable<Boolean> cir) {
 		List<Entity> passengers = this.getPassengerList();
 		if (!passengers.isEmpty()) {
-			ServerPlayNetworking.send((ServerPlayerEntity) (Object) this, new S2CDollDismountLetter(passengers.stream().map(Entity::getId).toList()));
+			ServerPlayNetworking.send((ServerPlayerEntity) (Object) this, new S2CDollDismountLetter(IntArrayList.toList(passengers.stream().mapToInt(Entity::getId))));
 			this.removeAllPassengers();
 		}
 	}

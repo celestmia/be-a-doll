@@ -18,13 +18,14 @@ import org.jetbrains.annotations.NotNull;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
+import java.util.concurrent.ExecutionException;
 
 public class BeADollthing {
 	// throwing this in here because papi and styledchat are modCompileOnly and will detonate classnotfound in mixin
 	// i should probably go learn about classloading.
 	// the original issue was that styledchat always has an override on chat messages
 	// then i think the issue with StyledChatUtils:modifyForSending() would be that maybeFormatFor always ignores unsigned content
-	public static void prepareMessageSending(SignedMessage message, ServerPlayerEntity sender, MinecraftServer server) {
+	public static void prepareMessageSending(SignedMessage message, ServerPlayerEntity sender, MinecraftServer server) throws ExecutionException, InterruptedException {
 		if (sender != null) {
 			boolean hackTheStyles = FabricLoader.getInstance().isModLoaded("styledchat");
 			String keysmashed = syntheticKeysmashing(message.getSignedContent(), sender);
@@ -38,11 +39,11 @@ public class BeADollthing {
 			} else {
 				keysmashedContent = server.getMessageDecorator().decorate(sender, Text.of(
 					syntheticKeysmashing(message.getSignedContent(), sender)
-				));
+				)).get();
 				dolledContent = server.getMessageDecorator().decorate(sender,
 					Text.literal(message.getSignedContent())
 						.styled(style -> style.withColor(0xbca1a0).withItalic(true))
-				);
+				).get();
 			}
 
 			SignedMessage keysmashedMessage = message.withUnsignedContent(keysmashedContent);

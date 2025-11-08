@@ -59,7 +59,7 @@ public class BeADecoration {
 		}
 
 		Arm armToSitOn = getArm(playerMount, doll, parrotCount);
-		Vec3d attachmentPos = new Vec3d((armToSitOn == Arm.LEFT ? 1 : -1) * 0.3625 * scaleFactor, dimensions.height(), 0);
+		Vec3d attachmentPos = new Vec3d((armToSitOn == Arm.LEFT ? 1 : -1) * 0.3625 * scaleFactor, dimensions.height, 0);
 
 		switch (playerMount.getPose()) {
 			case CROUCHING:
@@ -92,7 +92,7 @@ public class BeADecoration {
 		int freeSlots = 2;
 		freeSlots -= getParrotCount(playerMount);
 		freeSlots -= playerMount.getPassengerList().size();
-		return freeSlots > 0 && doll.getScale() / playerMount.getScale() <= 0.31;
+		return freeSlots > 0 && doll.getScaleFactor() / playerMount.getScaleFactor() <= 0.31;
 	}
 
 	public static Vec3d updatePassengerForDismount(PlayerEntity playerMount, PlayerEntity doll) {
@@ -100,7 +100,7 @@ public class BeADecoration {
 	}
 
 	public static boolean shoulderEntityIsEmpty(LivingEntity playerMountTrustMe, boolean parrotsEmpty, Arm testArm) {
-		int likelyDollCount = playerMountTrustMe.getPlayerPassengers();
+		int likelyDollCount = playerMountTrustMe.getPassengerList().size();
 		boolean dollsEmpty = true;
 
 		if (likelyDollCount > 1) {

@@ -5,38 +5,32 @@ import io.github.afamiliarquiet.be_a_doll.BeAMaid;
 import io.github.afamiliarquiet.be_a_doll.letters.C2SKeysmashConfigSyncLetter;
 import io.github.afamiliarquiet.be_a_doll.letters.IntraLibraryMessageCacheLetter;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
-import net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.text.Text;
-import net.minecraft.text.TextCodecs;
+import net.minecraft.util.dynamic.Codecs;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 @SuppressWarnings("UnstableApiUsage")
 public class BeALibrarian {
 	// how does this librarian differ from the maid? this one handles the forbidden (experimental) knowledge!
-	public static final AttachmentType<BeADoll.Variant> DOLL_VARIANT = AttachmentRegistry.create(
-		BeADoll.id("doll_variant"),
-		builder -> builder
-			.initializer(() -> BeADoll.Variant.DEFAULT)
-			.persistent(BeADoll.Variant.CODEC)
-			.syncWith(BeADoll.Variant.PACKET_CODEC, AttachmentSyncPredicate.all())
-	);
+	public static final AttachmentType<BeADoll.Variant> DOLL_VARIANT = AttachmentRegistry.<BeADoll.Variant>builder()
+		.initializer(() -> BeADoll.Variant.DEFAULT)
+		.persistent(BeADoll.Variant.CODEC)
+		.copyOnDeath()
+		.buildAndRegister(BeADoll.id("doll_variant"));
 
-	public static final AttachmentType<Text> DOLL_NAME = AttachmentRegistry.create(
-		BeADoll.id("doll_name"),
-		builder -> builder
-			.persistent(TextCodecs.CODEC)
-			.syncWith(TextCodecs.UNLIMITED_REGISTRY_PACKET_CODEC, AttachmentSyncPredicate.all())
-	);
+	public static final AttachmentType<Text> DOLL_NAME = AttachmentRegistry.<Text>builder()
+		.initializer(() -> null)
+		.persistent(Codecs.TEXT)
+		.copyOnDeath()
+		.buildAndRegister(BeADoll.id("doll_name"));
 
 	// yep. keeping the letter, envelope and all. no sync needed. certainly no persistence.
-	public static final AttachmentType<C2SKeysmashConfigSyncLetter> KEYSMASH_CONFIG = AttachmentRegistry.create(
-		BeADoll.id("keysmash_config"),
-		builder -> builder
-			.initializer(() -> C2SKeysmashConfigSyncLetter.DEFAULT)
-	);
+	public static final AttachmentType<C2SKeysmashConfigSyncLetter> KEYSMASH_CONFIG = AttachmentRegistry.<C2SKeysmashConfigSyncLetter>builder()
+		.initializer(() -> C2SKeysmashConfigSyncLetter.DEFAULT)
+		.buildAndRegister(BeADoll.id("keysmash_config"));
 
 	public static final AttachmentType<IntraLibraryMessageCacheLetter> MESSAGE_CACHE = AttachmentRegistry.create(
 		BeADoll.id("message_cache")

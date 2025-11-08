@@ -4,13 +4,6 @@ import io.github.afamiliarquiet.be_a_doll.BeADoll;
 import io.github.afamiliarquiet.be_a_doll.item.DollcraftItem;
 import io.github.afamiliarquiet.be_a_doll.item.RibbonItem;
 import net.fabricmc.fabric.api.itemgroup.v1.ItemGroupEvents;
-import net.minecraft.component.ComponentType;
-import net.minecraft.component.DataComponentTypes;
-import net.minecraft.component.type.AttributeModifierSlot;
-import net.minecraft.component.type.AttributeModifiersComponent;
-import net.minecraft.component.type.FoodComponent;
-import net.minecraft.entity.attribute.EntityAttributeModifier;
-import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.entity.effect.StatusEffects;
 import net.minecraft.item.BlockItem;
@@ -25,29 +18,23 @@ import net.minecraft.util.Rarity;
 
 import java.util.List;
 import java.util.Optional;
-import java.util.function.Function;
-import java.util.function.UnaryOperator;
 
 public class BeACollector {
-	public static final ComponentType<BeADoll.Variant> DOLL_VARIANT_COMPONENT = registerComponent(
-		"doll_variant", builder -> builder.codec(BeADoll.Variant.CODEC).packetCodec(BeADoll.Variant.PACKET_CODEC)
-	);
-
-	public static final Item CARVING_KNIFE = registerItem("carving_knife", DollcraftItem::new, new Item.Settings()
-		.maxDamage(310).attributeModifiers(weapon(4, -2.4f))
-		.component(BeACollector.DOLL_VARIANT_COMPONENT, BeADoll.Variant.WOODEN));
-	public static final Item MODELING_TOOL = registerItem("modeling_tool", DollcraftItem::new, new Item.Settings()
-		.maxDamage(310).attributeModifiers(weapon(2, -1.3f))
-		.component(BeACollector.DOLL_VARIANT_COMPONENT, BeADoll.Variant.CLAY));
-	public static final Item SEWING_NEEDLE = registerItem("sewing_needle", DollcraftItem::new, new Item.Settings()
-		.maxDamage(310).attributeModifiers(weapon(3, -2f))
-		.component(BeACollector.DOLL_VARIANT_COMPONENT, BeADoll.Variant.CLOTH));
-	public static final Item FLUSH_CUTTER = registerItem("flush_cutter", DollcraftItem::new, new Item.Settings()
-		.maxDamage(310).attributeModifiers(weapon(2.5f, -1.6f))
-		.component(BeACollector.DOLL_VARIANT_COMPONENT, BeADoll.Variant.PLASTIC));
-	public static final Item WATCHMAKERS_SCREWDRIVER = registerItem("watchmakers_screwdriver", DollcraftItem::new, new Item.Settings()
-		.maxDamage(310).attributeModifiers(weapon(3.5f, -2.4f))
-		.component(BeACollector.DOLL_VARIANT_COMPONENT, BeADoll.Variant.CLOCKWORK));
+	public static final Item CARVING_KNIFE = registerItem("carving_knife",
+		new DollcraftItem(BeADoll.Variant.WOODEN, 4f, -2.4f, new Item.Settings()
+			.maxDamage(310).maxCount(1)));
+	public static final Item MODELING_TOOL = registerItem("modeling_tool",
+		new DollcraftItem(BeADoll.Variant.CLAY, 2f, -1.3f, new Item.Settings()
+			.maxDamage(310).maxCount(1)));
+	public static final Item SEWING_NEEDLE = registerItem("sewing_needle",
+		new DollcraftItem(BeADoll.Variant.CLOTH, 3f, -2f, new Item.Settings()
+			.maxDamage(310).maxCount(1)));
+	public static final Item FLUSH_CUTTER = registerItem("flush_cutter",
+		new DollcraftItem(BeADoll.Variant.PLASTIC, 2.5f, -1.6f, new Item.Settings()
+			.maxDamage(310).maxCount(1)));
+	public static final Item WATCHMAKERS_SCREWDRIVER = registerItem("watchmakers_screwdriver",
+		new DollcraftItem(BeADoll.Variant.CLOCKWORK, 3.5f, -2.4f, new Item.Settings()
+			.maxDamage(310).maxCount(1)));
 
 	public static final Item ESSENCE_FRAGMENT = registerItem("essence_fragment", Item::new, new Item.Settings()
 		.maxCount(1)
@@ -64,7 +51,7 @@ public class BeACollector {
 		))
 	);
 
-	public static final Item DOLL_RIBBON = registerItem("ribbon", RibbonItem::new, new Item.Settings());
+	public static final Item DOLL_RIBBON = registerItem("ribbon", new RibbonItem(new Item.Settings()));
 
 
 
@@ -76,8 +63,7 @@ public class BeACollector {
 
 
 
-	public static Item registerItem(RegistryKey<Item> key, Function<Item.Settings, Item> factory, Item.Settings settings) {
-		Item item = factory.apply(settings/*.registryKey(key)*/);
+	public static Item registerItem(RegistryKey<Item> key, Item item) {
 		if (item instanceof BlockItem blockItem) {
 			blockItem.appendBlocks(Item.BLOCK_ITEMS, item);
 		}
@@ -85,34 +71,11 @@ public class BeACollector {
 		return Registry.register(Registries.ITEM, key, item);
 	}
 
-	public static Item registerItem(String id, Function<Item.Settings, Item> factory, Item.Settings settings) {
-		return registerItem(key(id), factory, settings);
+	public static Item registerItem(String id, Item item) {
+		return registerItem(key(id), item);
 	}
 
 	public static RegistryKey<Item> key(String thing) {
 		return RegistryKey.of(RegistryKeys.ITEM, BeADoll.id(thing));
-	}
-
-
-
-	private static <T> ComponentType<T> registerComponent(String id, UnaryOperator<ComponentType.Builder<T>> builderOperator) {
-		return Registry.register(Registries.DATA_COMPONENT_TYPE, BeADoll.id(id), builderOperator.apply(ComponentType.builder()).build());
-	}
-
-
-
-	public static AttributeModifiersComponent weapon(float attackDamage, float attackSpeed) {
-		return AttributeModifiersComponent.builder()
-			.add(
-				EntityAttributes.GENERIC_ATTACK_DAMAGE,
-				new EntityAttributeModifier(Item.BASE_ATTACK_DAMAGE_MODIFIER_ID, attackDamage, EntityAttributeModifier.Operation.ADD_VALUE),
-				AttributeModifierSlot.MAINHAND
-			)
-			.add(
-				EntityAttributes.GENERIC_ATTACK_SPEED,
-				new EntityAttributeModifier(Item.BASE_ATTACK_SPEED_MODIFIER_ID, attackSpeed, EntityAttributeModifier.Operation.ADD_VALUE),
-				AttributeModifierSlot.MAINHAND
-			)
-			.build();
 	}
 }

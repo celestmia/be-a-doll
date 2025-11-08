@@ -1,15 +1,20 @@
 package io.github.afamiliarquiet.be_a_doll.item;
 
+import com.google.common.collect.ImmutableMultimap;
+import com.google.common.collect.Multimap;
 import io.github.afamiliarquiet.be_a_doll.BeADoll;
 import io.github.afamiliarquiet.be_a_doll.BeAMaid;
 import io.github.afamiliarquiet.be_a_doll.diary.BeABirdwatcher;
-import io.github.afamiliarquiet.be_a_doll.diary.BeACollector;
 import io.github.afamiliarquiet.be_a_doll.diary.BeALibrarian;
 import io.github.afamiliarquiet.be_a_doll.diary.BeAWitch;
 import io.github.afamiliarquiet.be_a_doll.letters.S2CDollRepairedLetter;
 import net.fabricmc.fabric.api.networking.v1.PlayerLookup;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.LivingEntity;
+import net.minecraft.entity.attribute.EntityAttribute;
+import net.minecraft.entity.attribute.EntityAttributeModifier;
+import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.Item;
@@ -32,9 +37,27 @@ import java.util.function.Predicate;
 
 public class DollcraftItem extends Item {
 	public static final int USE_COOLDOWN = 26;
+	private final BeADoll.Variant variant;
+	private final Multimap<EntityAttribute, EntityAttributeModifier> attributeModifiers;
 
-	public DollcraftItem(Settings settings) {
+	public DollcraftItem(BeADoll.Variant variant, float attackDamage, float attackSpeed, Settings settings) {
 		super(settings);
+		this.variant = variant;
+		ImmutableMultimap.Builder<EntityAttribute, EntityAttributeModifier> builder = ImmutableMultimap.builder();
+		builder.put(
+			EntityAttributes.GENERIC_ATTACK_DAMAGE,
+			new EntityAttributeModifier(ATTACK_DAMAGE_MODIFIER_ID, "Weapon modifier", attackDamage, EntityAttributeModifier.Operation.ADDITION)
+		);
+		builder.put(
+			EntityAttributes.GENERIC_ATTACK_SPEED,
+			new EntityAttributeModifier(ATTACK_SPEED_MODIFIER_ID, "Weapon modifier", attackSpeed, EntityAttributeModifier.Operation.ADDITION)
+		);
+		this.attributeModifiers = builder.build();
+	}
+
+	@Override
+	public Multimap<EntityAttribute, EntityAttributeModifier> getAttributeModifiers(EquipmentSlot slot) {
+		return slot == EquipmentSlot.MAINHAND ? this.attributeModifiers : super.getAttributeModifiers(slot);
 	}
 
 	// care for self
@@ -54,7 +77,7 @@ public class DollcraftItem extends Item {
 	}
 
 	@Override
-	public int getMaxUseTime(ItemStack stack, LivingEntity user) {
+	public int getMaxUseTime(ItemStack stack) {
 		return 62;
 	}
 
@@ -127,7 +150,7 @@ public class DollcraftItem extends Item {
 
 				caringIsCaring(doll);
 				material.split(1);
-				dollcraftStack.damage(1, user, LivingEntity.getSlotForHand(hand));
+				dollcraftStack.damage(1, user, p -> p.sendToolBreakStatus(hand));
 				user.getItemCooldownManager().set(dollcraftStack.getItem(), USE_COOLDOWN);
 				return ActionResult.SUCCESS;
 			}
@@ -139,7 +162,7 @@ public class DollcraftItem extends Item {
 		// dolls get full saturation and some absorption every time because i love them (because they are love)
 		doll.playSound(BeABirdwatcher.CARE_COMPLETE, 1f, doll.getRandom().nextFloat() * 0.2f + 0.9f);
 		doll.getHungerManager().add(4, 5);
-		doll.addStatusEffect(new StatusEffectInstance(BeAWitch.CARED_FOR, -1, 2, false, false));
+		doll.addStatusEffect(new StatusEffectInstance(BeAWitch.CARED_FOR.value(), -1, 2, false, false));
 	}
 
 	public ItemStack findCareMaterial(PlayerEntity user, PlayerEntity doll) {
@@ -147,7 +170,7 @@ public class DollcraftItem extends Item {
 			return ItemStack.EMPTY;
 		}
 
-		if (user.isInCreativeMode() || user.getWorld().isClient() && !user.isMainPlayer()) { // otherclientplayers have no inv, so cheat for particles
+		if (user.isCreative() || user.getWorld().isClient() && !user.isMainPlayer()) { // otherclientplayers have no inv, so cheat for particles
 			return this.getVariant().getDefaultCareMaterial().getDefaultStack();
 		} else {
 			Predicate<ItemStack> predicate = stack -> stack.isIn(this.getVariant().getCareMaterialTag());
@@ -175,18 +198,18 @@ public class DollcraftItem extends Item {
 
 			Box dollHouse = doll.getBoundingBox();
 			Vec3d pos = new Vec3d(
-				doll.getRandom().nextDouble() * dollHouse.getLengthX(),
-				doll.getRandom().nextDouble() * dollHouse.getLengthY(),
-				doll.getRandom().nextDouble() * dollHouse.getLengthZ()
+				doll.getRandom().nextDouble() * dollHouse.getXLength(),
+				doll.getRandom().nextDouble() * dollHouse.getYLength(),
+				doll.getRandom().nextDouble() * dollHouse.getZLength()
 			);
-			pos = pos.add(dollHouse.getMinPos());
+			pos = pos.add(new Vec3d(dollHouse.minX, dollHouse.minY, dollHouse.minZ));
 
 			doll.getWorld().addParticle(new ItemStackParticleEffect(ParticleTypes.ITEM, material), pos.x, pos.y, pos.z, vel.x, vel.y + 0.05, vel.z);
 		}
 	}
 
 	public BeADoll.Variant getVariant() {
-		return getComponents().getOrDefault(BeACollector.DOLL_VARIANT_COMPONENT, BeADoll.Variant.DEFAULT);
+		return variant;
 	}
 
 	@Override

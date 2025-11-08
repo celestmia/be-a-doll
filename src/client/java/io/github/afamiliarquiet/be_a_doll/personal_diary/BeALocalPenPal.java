@@ -11,17 +11,17 @@ import net.minecraft.entity.player.PlayerEntity;
 
 public class BeALocalPenPal {
 	public static void fillPen() {
-		ClientPlayNetworking.registerGlobalReceiver(S2CDollDismountLetter.ID, ((letter, context) -> {
+		ClientPlayNetworking.registerGlobalReceiver(S2CDollDismountLetter.TYPE, (letter, player, sender) -> {
 			letter.dismountingDollIds().forEach(id -> {
-				Entity ridingDoll = context.player().getWorld().getEntityById(id);
+				Entity ridingDoll = player.getWorld().getEntityById(id);
 				if (ridingDoll != null) {
 					ridingDoll.dismountVehicle();
 				}
 			});
-		}));
+		});
 
-		ClientPlayNetworking.registerGlobalReceiver(S2CDollRepairedLetter.ID, (letter, context) -> {
-			Entity repairedEntity = context.player().getWorld().getEntityById(letter.entityId());
+		ClientPlayNetworking.registerGlobalReceiver(S2CDollRepairedLetter.TYPE, (letter, player, sender) -> {
+			Entity repairedEntity = player.getWorld().getEntityById(letter.entityId());
 			if (repairedEntity instanceof PlayerEntity letThereBeDoll) {
 				DollcraftItem.spawnRepairParticles(letThereBeDoll, letter.material(), 16);
 			}
