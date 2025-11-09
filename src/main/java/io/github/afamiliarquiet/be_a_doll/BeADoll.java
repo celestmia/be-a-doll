@@ -84,6 +84,8 @@ public class BeADoll implements ModInitializer {
 			BeACurator.CLOCKWORK_FOOD_EMPTY, BeACurator.CLOCKWORK_FOOD_HALF, BeACurator.CLOCKWORK_FOOD_FULL);
 
 		public static final BeADoll.Variant DEFAULT = WOODEN;
+		@SuppressWarnings("deprecation")
+		public static final StringIdentifiable.Codec<BeADoll.Variant> CODEC = StringIdentifiable.createCodec(BeADoll.Variant::values);
 		private static final IntFunction<BeADoll.Variant> INDEX_MAPPER = ValueLists.createIdToValueFunction(
 			BeADoll.Variant::getIndex, values(), ValueLists.OutOfBoundsHandling.ZERO
 		);

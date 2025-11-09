@@ -4,6 +4,7 @@ import io.github.afamiliarquiet.be_a_doll.diary.BeABirdwatcher;
 import io.github.afamiliarquiet.be_a_doll.diary.BeACollector;
 import io.github.afamiliarquiet.be_a_doll.diary.BeALibrarian;
 import io.github.afamiliarquiet.be_a_doll.diary.BeAWitch;
+import io.github.afamiliarquiet.be_a_doll.item.DollcraftItem;
 import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
@@ -16,7 +17,10 @@ public class BeASelf {
 	public static @Nullable ItemStack clickSelf(ItemStack cursorStack, PlayerEntity player, boolean inserting) {
 		if (inserting) {
 			if (cursorStack.isOf(BeACollector.ESSENCE_FRAGMENT)) {
-				BeADoll.Variant variant = cursorStack.get(BeACollector.DOLL_VARIANT_COMPONENT);
+				BeADoll.Variant variant = null;
+				if (cursorStack.getItem() instanceof DollcraftItem dollcraftItem) {
+					variant = dollcraftItem.getVariant();
+				}
 				if (variant != null) {
 					doEssencePlaceEffects(player, variant);
 					return ItemStack.EMPTY;
@@ -26,7 +30,7 @@ public class BeASelf {
 			if (cursorStack.isEmpty()) {
 				doEssenceTakeEffects(player);
 				ItemStack fragment = BeACollector.ESSENCE_FRAGMENT.getDefaultStack();
-				fragment.set(BeACollector.DOLL_VARIANT_COMPONENT, BeALibrarian.inspectSupposedPlayer(player));
+				BeACollector.ESSENCE_FRAGMENT.setVariant(fragment, BeALibrarian.inspectSupposedPlayer(player));
 				return fragment;
 			}
 		}
@@ -36,23 +40,23 @@ public class BeASelf {
 	}
 
 	private static void doEssencePlaceEffects(PlayerEntity player, BeADoll.Variant variant) {
-		player.addStatusEffect(new StatusEffectInstance(BeAWitch.OVERFLOWING, 300, 1));
+		player.addStatusEffect(new StatusEffectInstance(BeAWitch.OVERFLOWING.value(), 300, 1));
 		if (player.getWorld().isClient()) {
-			player.playSoundToPlayer(BeABirdwatcher.ESSENCE_PLACE, SoundCategory.PLAYERS, 1f, player.getRandom().nextFloat() * 0.2f + 0.9f);
+			player.playSound(BeABirdwatcher.ESSENCE_PLACE, SoundCategory.PLAYERS, 1f, player.getRandom().nextFloat() * 0.2f + 0.9f);
 		} else {
 			BeAMaid.setDoll(player, variant);
 		}
 	}
 
 	private static void doEssenceTakeEffects(PlayerEntity player) {
-		StatusEffectInstance fragmentation = player.getStatusEffect(BeAWitch.FRAGMENTED);
+		StatusEffectInstance fragmentation = player.getStatusEffect(BeAWitch.FRAGMENTED.value());
 		player.addStatusEffect(new StatusEffectInstance(
-			BeAWitch.FRAGMENTED,
+			BeAWitch.FRAGMENTED.value(),
 			1200 + (fragmentation != null ? fragmentation.getDuration() : 0),
 			(fragmentation != null ? fragmentation.getAmplifier() + 1 : 0)
 		));
 		if (player.getWorld().isClient()) {
-			player.playSoundToPlayer(BeABirdwatcher.ESSENCE_TAKE, SoundCategory.PLAYERS, 1f, player.getRandom().nextFloat() * 0.2f + 0.9f);
+			player.playSound(BeABirdwatcher.ESSENCE_TAKE, SoundCategory.PLAYERS, 1f, player.getRandom().nextFloat() * 0.2f + 0.9f);
 		}
 	}
 

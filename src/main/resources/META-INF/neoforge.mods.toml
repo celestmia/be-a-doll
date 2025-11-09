@@ -42,3 +42,10 @@ type = "required"
 versionRange = "[${fapi},)"
 ordering = "NONE"
 side = "BOTH"
+
+[[dependencies."${ modId }"]]
+modId = "pehkui"
+type = "required"
+versionRange = "[${pehkui},)"
+ordering = "NONE"
+side = "BOTH"

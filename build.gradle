@@ -26,6 +26,20 @@ repositories {
 			includeGroup "maven.modrinth"
 		}
 	}
+
+	// for pehkui
+	exclusiveContent {
+		forRepository {
+			maven {
+				name = "Jitpack"
+				url = "https://jitpack.io"
+			}
+		}
+
+		filter {
+			includeGroup "com.github.Virtuoel"
+		}
+	}
 }
 
 loom {
@@ -58,6 +72,11 @@ dependencies {
 	// doll-to-doll communication compat
 	modCompileOnly "maven.modrinth:styled-chat:2.6.1+1.21"
 	modCompileOnly "maven.modrinth:placeholder-api:2.4.2+1.21"
+
+	// scale attribute for older versions
+	modApi(libs.pehkui, {
+		exclude group: "net.fabricmc.fabric-api"
+	})
 }
 
 processResources {
@@ -76,6 +95,7 @@ processResources {
 		mc            : compatibleVersions.split(", ")[0],
 		fl            : libs.versions.fl.get(),
 		fapi          : libs.versions.fapi.get(),
+		pehkui        : libs.versions.pehkui.get()
 	]
 	inputs.properties meta
 	filesMatching("*.mod.json") { expand(meta) }
@@ -115,5 +135,6 @@ modrinth {
 	syncBodyFrom = "<!--DO NOT EDIT MANUALLY: synced from gh readme-->\n" + rootProject.file("README.md").text
 	dependencies {
 		required.version "fabric-api", libs.versions.fapi.get()
+		required.version "pehkui", libs.versions.pehkui.get() + "+1.14.4-1.21"
 	}
 }

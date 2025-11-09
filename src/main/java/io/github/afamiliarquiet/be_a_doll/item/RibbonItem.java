@@ -86,7 +86,7 @@ public class RibbonItem extends Item {
 				&& doll instanceof ServerPlayerEntity serverPlayerEntity
 				&& (pos = getDollPlacementPos(blockHitResult, doll)) != null
 			) {
-				serverPlayerEntity.teleportTo(new TeleportTarget((ServerWorld) serverPlayerEntity.getWorld(), pos, Vec3d.ZERO, user.getYaw() + 180, user.getPitch() * -1, TeleportTarget.NO_OP));
+				serverPlayerEntity.teleport((ServerWorld) serverPlayerEntity.getWorld(), pos.getX(), pos.getY(), pos.getZ(), user.getYaw() + 180, user.getPitch() * -1);
 			}
 			user.playSound(BeABirdwatcher.RAVEN_CRY, 1f, 1f);
 			return TypedActionResult.success(user.getStackInHand(hand));
@@ -101,7 +101,7 @@ public class RibbonItem extends Item {
 
 		if (blockHitResult.getSide().getAxis() == Direction.Axis.Y) {
 			if (blockHitResult.getSide() == Direction.DOWN) {
-				pos = pos.add(0, -dollStanding.height(), 0);
+				pos = pos.add(0, -dollStanding.height, 0);
 			}
 
 			// just because i'm feeling extra nice, i'll give you a horizontal aim assist too.
@@ -113,7 +113,7 @@ public class RibbonItem extends Item {
 			}
 		} else {
 			Vector3f sideVec = blockHitResult.getSide().getUnitVector();
-			pos = pos.add(sideVec.x * dollStanding.width() / 2, 0, sideVec.z * dollStanding.width() / 2);
+			pos = pos.add(sideVec.x * dollStanding.width / 2, 0, sideVec.z * dollStanding.width / 2);
 
 			// adjust for being low or high enough to clip into a possible adjacent block
 			pos = checkForCollisionsOnAxis(doll, dollStanding, pos, Direction.Axis.Y);
@@ -137,8 +137,8 @@ public class RibbonItem extends Item {
 			return pos;
 		} else {
 			double xyz = pos.getComponentAlongAxis(axis);
-			double positiveEdgeCrumb = (xyz + (axis.isVertical() ? dollStanding.height() : dollStanding.width() / 2)) - Math.ceil(xyz);
-			double negativeEdgeCrumb = Math.floor(xyz) - (xyz - (axis.isVertical() ? 0 : dollStanding.width() / 2));
+			double positiveEdgeCrumb = (xyz + (axis.isVertical() ? dollStanding.height : dollStanding.width / 2)) - Math.ceil(xyz);
+			double negativeEdgeCrumb = Math.floor(xyz) - (xyz - (axis.isVertical() ? 0 : dollStanding.width / 2));
 			if (positiveEdgeCrumb < 0.5 && positiveEdgeCrumb > 0 && !doll.getWorld().getBlockCollisions(doll, dollStanding.getBoxAt(pos.withAxis(axis, xyz - positiveEdgeCrumb))).iterator().hasNext()) {
 				// yay! adjusting doll down a bit works, try now
 				return pos.withAxis(axis, xyz - positiveEdgeCrumb);

@@ -3,6 +3,7 @@ package io.github.afamiliarquiet.be_a_doll.mixin.shoulder_riding;
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import io.github.afamiliarquiet.be_a_doll.BeADecoration;
 import io.github.afamiliarquiet.be_a_doll.letters.S2CDollDismountLetter;
+import it.unimi.dsi.fastutil.ints.IntList;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.LivingEntity;
@@ -16,8 +17,6 @@ import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
-
-import java.util.List;
 
 @Mixin(PlayerEntity.class)
 public abstract class ShoulderAwarenessPlayerEntityMixin extends LivingEntity {
@@ -56,7 +55,7 @@ public abstract class ShoulderAwarenessPlayerEntityMixin extends LivingEntity {
 			// the instanceof spe already kinda checks for this being on server. should be fine.
 			// wait maybe not? it's loading spe on client, is that bad? nah it should be fine.
 			// blame backporting if this breaks things, spe's supposed to override dismountVehicle so i can inject there
-			ServerPlayNetworking.send(serverPlayerMount, new S2CDollDismountLetter(List.of(this.getId())));
+			ServerPlayNetworking.send(serverPlayerMount, new S2CDollDismountLetter(IntList.of(this.getId())));
 		}
 	}
 }

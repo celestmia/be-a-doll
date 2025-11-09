@@ -1,6 +1,7 @@
 package io.github.afamiliarquiet.be_a_doll.diary;
 
 import io.github.afamiliarquiet.be_a_doll.BeADoll;
+import io.github.afamiliarquiet.be_a_doll.item.DollcraftItem;
 import net.minecraft.inventory.RecipeInputInventory;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
@@ -87,12 +88,12 @@ public class BeACook {
 						}
 
 						dollVariant = BeADoll.Variant.REPRESSED;
-					} else if (current.get(BeACollector.DOLL_VARIANT_COMPONENT) != null) {
+					} else if (current.getItem() instanceof DollcraftItem dollcraftItem) {
 						if (dollVariant != null) {
 							return ItemStack.EMPTY;
 						}
 
-						dollVariant = current.get(BeACollector.DOLL_VARIANT_COMPONENT);
+						dollVariant = dollcraftItem.getVariant();
 					} else {
 						// not either of the items i want? then perish
 						return ItemStack.EMPTY;
@@ -102,7 +103,7 @@ public class BeACook {
 
 			if (!essenceFragment.isEmpty() && dollVariant != null) {
 				ItemStack alteredFragment = essenceFragment.copy();
-				alteredFragment.set(BeACollector.DOLL_VARIANT_COMPONENT, dollVariant);
+				BeACollector.ESSENCE_FRAGMENT.setVariant(alteredFragment, dollVariant);
 				return alteredFragment;
 			} else {
 				return ItemStack.EMPTY;
@@ -111,10 +112,10 @@ public class BeACook {
 
 		@Override
 		public DefaultedList<ItemStack> getRemainder(RecipeInputInventory input) {
-			DefaultedList<ItemStack> remainders = DefaultedList.ofSize(input.getSize(), ItemStack.EMPTY);
+			DefaultedList<ItemStack> remainders = DefaultedList.ofSize(input.size(), ItemStack.EMPTY);
 
 			for (int i = 0; i < remainders.size(); i++) {
-				ItemStack current = input.getStackInSlot(i);
+				ItemStack current = input.getStack(i);
 				Item weirdAndUnlikelyRemainder = current.getItem().getRecipeRemainder();
 				if (weirdAndUnlikelyRemainder != null) {
 					remainders.set(i, new ItemStack(weirdAndUnlikelyRemainder));

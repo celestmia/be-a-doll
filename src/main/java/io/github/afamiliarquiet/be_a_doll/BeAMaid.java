@@ -9,21 +9,30 @@ import net.minecraft.entity.attribute.EntityAttributeInstance;
 import net.minecraft.entity.attribute.EntityAttributeModifier;
 import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.registry.entry.RegistryEntry;
-import net.minecraft.util.Identifier;
 import org.jetbrains.annotations.Nullable;
+import virtuoel.pehkui.api.ScaleData;
+import virtuoel.pehkui.api.ScaleModifier;
+import virtuoel.pehkui.api.ScaleModifiers;
+import virtuoel.pehkui.api.ScaleTypes;
+import virtuoel.pehkui.api.TypedScaleModifier;
+
+import java.util.Map;
+import java.util.SortedSet;
 
 public class BeAMaid {
 	// to be completely honest, most of this is probably better suited to BeADoll in name
 	// but the problem is that i like my main initializer classes to be clean and tidy. so, maid here to help!
 
 	// id used for checking on things, map used for removing
-	public static final Identifier DOLLIFIED_MODIFIER_ID = BeADoll.id("dollified");
-	public static final HashMultimap<RegistryEntry<EntityAttribute>, EntityAttributeModifier> DOLL_MODIFICATIONS = HashMultimap.create();
+	public static final String DOLLIFIED_MODIFIER_ID = BeADoll.id("dollified").toString();
+	public static final TypedScaleModifier DOLLIFIED_SCALE_MODIFIER;
+	public static final HashMultimap<EntityAttribute, EntityAttributeModifier> DOLL_MODIFICATIONS = HashMultimap.create();
 	static {
-		DOLL_MODIFICATIONS.put(EntityAttributes.GENERIC_SCALE, new EntityAttributeModifier(DOLLIFIED_MODIFIER_ID, -0.7, EntityAttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
-		DOLL_MODIFICATIONS.put(EntityAttributes.GENERIC_MAX_HEALTH, new EntityAttributeModifier(DOLLIFIED_MODIFIER_ID, -0.6, EntityAttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
-		DOLL_MODIFICATIONS.put(EntityAttributes.GENERIC_ATTACK_DAMAGE, new EntityAttributeModifier(DOLLIFIED_MODIFIER_ID, -0.8, EntityAttributeModifier.Operation.ADD_VALUE));
+		// scale attribute is not available before 1.20.5
+		//DOLL_MODIFICATIONS.put(EntityAttributes.GENERIC_SCALE, new EntityAttributeModifier(DOLLIFIED_MODIFIER_ID, -0.7, EntityAttributeModifier.Operation.MULTIPLY_TOTAL));
+		DOLLIFIED_SCALE_MODIFIER = new TypedScaleModifier(() -> ScaleTypes.BASE, (scale, typed) -> scale * typed * 0.3, 1.0F);
+		DOLL_MODIFICATIONS.put(EntityAttributes.GENERIC_MAX_HEALTH, new EntityAttributeModifier(DOLLIFIED_MODIFIER_ID, -0.6, EntityAttributeModifier.Operation.MULTIPLY_TOTAL));
+		DOLL_MODIFICATIONS.put(EntityAttributes.GENERIC_ATTACK_DAMAGE, new EntityAttributeModifier(DOLLIFIED_MODIFIER_ID, -0.8, EntityAttributeModifier.Operation.ADDITION));
 	}
 
 	public static void bestowApron() {
@@ -42,9 +51,9 @@ public class BeAMaid {
 
 		// if there's any signs of being a doll.... yep, that's a doll
 //		int dollPoints = 0;
-		for (RegistryEntry<EntityAttribute> attribute : DOLL_MODIFICATIONS.keySet()) {
-			EntityAttributeInstance instance = player.getAttributes().getCustomInstance(attribute);
-			if (instance != null && instance.hasModifier(DOLLIFIED_MODIFIER_ID)) {
+		for (Map.Entry<EntityAttribute, EntityAttributeModifier> entry : DOLL_MODIFICATIONS.entries()) {
+			EntityAttributeInstance instance = player.getAttributes().getCustomInstance(entry.getKey());
+			if (instance != null && instance.hasModifier(entry.getValue())) {
 				return true;
 //				dollPoints++;
 			}
@@ -64,19 +73,25 @@ public class BeAMaid {
 			return;
 		}
 
+		// change scale with pekhui~
+		ScaleData scaleData = ScaleTypes.BASE.getScaleData(player);
+		SortedSet<ScaleModifier> baseModifiers = scaleData.getBaseValueModifiers();
+
 		if (variant.isDollish()) {
+			baseModifiers.add(DOLLIFIED_SCALE_MODIFIER);
 			// add persistent instead of add temporary. because doll is a persistent fact of life
 			DOLL_MODIFICATIONS.forEach((attribute, modifier) -> {
 				EntityAttributeInstance instance = player.getAttributes().getCustomInstance(attribute);
-				if (instance != null && modifier != null && !instance.hasModifier(modifier.id())) {
+				if (instance != null && modifier != null && !instance.hasModifier(modifier)) {
 					instance.addPersistentModifier(modifier);
 				}
 			});
 			BeALibrarian.reshapeDoll(player, variant);
 		} else {
 			BeALibrarian.repress(player);
-			player.removeStatusEffect(BeAWitch.CARED_FOR);
+			player.removeStatusEffect(BeAWitch.CARED_FOR.value());
 			player.getAttributes().removeModifiers(DOLL_MODIFICATIONS);
+			baseModifiers.remove(DOLLIFIED_SCALE_MODIFIER);
 		}
 	}
 }
